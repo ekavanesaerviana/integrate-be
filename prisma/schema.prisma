@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model user {
+  id_user      Int      @id @default(autoincrement())
+  nama_pegawai String
+  role         String
+  nip          String   @unique
+  password     String
+  eselon       String?
+  jabatan      String
+  golongan     String?
+
+  rapat  rapat[]
+  usulan usulan[]
+}
+
+model usulan {
+  id_usulan     Int     @id @default(autoincrement())
+  id_user       Int
+  esl           String?
+  jabatan       String
+  nama          String
+  jenisPegawai  String
+  pangkatGol    String
+  jabatanUsulan String
+  nrpNip        String?
+  keterangan    String?
+  dokumen       String?
+  status        String  @default("DIAJUKAN")
+
+  user  user   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  rapat rapat[]
+
+  @@index([id_user])
+}
+
+model rapat {
+  id_rapat   Int     @id @default(autoincrement())
+  id_user    Int
+  id_usulan  Int
+  kondisi    String
+  catatan    String?
+  keterangan String?
+  status     String
+
+  user   user   @relation(fields: [id_user], references: [id_user], onDelete: Cascade)
+  usulan usulan @relation(fields: [id_usulan], references: [id_usulan], onDelete: Cascade)
+
+  @@index([id_user])
+  @@index([id_usulan])
+}
